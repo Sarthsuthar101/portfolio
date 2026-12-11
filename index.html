@@ -3135,26 +3135,31 @@
       btn.disabled = true;
       txt.textContent = 'Transmitting Message…';
 
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
+
       try {
-        const res = await fetch('https://formsubmit.co/ajax/sarthsuthar428@gmail.com', {
+        const res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json'
           },
+          signal: controller.signal,
           body: JSON.stringify({
+            access_key: 'ffd9c640-ae5e-417b-9188-8ce75190c72f',
             name,
             email,
-            subject,
-            message,
-            _subject: `Portfolio Inquiry: ${subject}`,
-            _replyto: email,
-            _template: 'table'
+            from_name: name,
+            replyto: email,
+            subject: `Portfolio Inquiry: ${subject}`,
+            topic: subject,
+            message
           })
         });
 
         const data = await res.json();
-        if (!res.ok || data.success === 'false' || data.success === false) {
+        if (!res.ok || !data.success) {
           throw new Error(data.message || 'Submission failed');
         }
 
@@ -3165,6 +3170,7 @@
         txt.textContent = '✗ Failed — Email sarthsuthar428@gmail.com';
         btn.style.background = '#dc2626';
       } finally {
+        clearTimeout(timeoutId);
         setTimeout(() => {
           txt.textContent = 'Send Message ✦';
           btn.style.background = '';
