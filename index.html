@@ -3064,6 +3064,14 @@
         el.addEventListener('mouseenter', () => ring.classList.add('hover'));
         el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
       });
+      document.querySelectorAll('select').forEach(sel => {
+        sel.addEventListener('mousedown', () => {
+          visible = false;
+          dot.style.opacity = '0';
+          ring.style.opacity = '0';
+        });
+        sel.addEventListener('change', () => sel.blur());
+      });
     })();
 
     /* ── NAV SCROLL ───────────────────────────── */
