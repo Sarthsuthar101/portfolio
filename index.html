@@ -3120,22 +3120,57 @@
     });
 
     /* ── CONTACT FORM ─────────────────────────── */
-    function sendForm(e) {
+    async function sendForm(e) {
       e.preventDefault();
+      const form = e.target;
+      if (!form.reportValidity()) return;
+
       const btn = document.getElementById('submitBtn');
       const txt = document.getElementById('submitTxt');
+      const name = document.getElementById('fn').value.trim();
+      const email = document.getElementById('fe').value.trim();
+      const subject = document.getElementById('fs').value.trim();
+      const message = document.getElementById('fm').value.trim();
+
       btn.disabled = true;
       txt.textContent = 'Transmitting Message…';
-      setTimeout(() => {
+
+      try {
+        const res = await fetch('https://formsubmit.co/ajax/sarthsuthar428@gmail.com', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            subject,
+            message,
+            _subject: `Portfolio Inquiry: ${subject}`,
+            _replyto: email,
+            _template: 'table'
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || data.success === 'false' || data.success === false) {
+          throw new Error(data.message || 'Submission failed');
+        }
+
         txt.textContent = '✓ Message Sent to Sarth!';
         btn.style.background = '#15803d';
+        form.reset();
+      } catch (err) {
+        txt.textContent = '✗ Failed — Email sarthsuthar428@gmail.com';
+        btn.style.background = '#dc2626';
+      } finally {
         setTimeout(() => {
           txt.textContent = 'Send Message ✦';
           btn.style.background = '';
           btn.disabled = false;
-          e.target.reset();
         }, 3500);
-      }, 1200);
+      }
     }
 
     /* ── HERO SCROLL HINT FADE ────────────────── */
