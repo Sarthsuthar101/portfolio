@@ -3044,26 +3044,20 @@
       const dot = document.getElementById('cursor-dot');
       const ring = document.getElementById('cursor-ring');
       if (!dot || !ring || window.matchMedia('(hover: none), (pointer: coarse)').matches) return;
-      let rx = 0, ry = 0, mx = 0, my = 0, visible = false;
+      let visible = false;
       document.addEventListener('mousemove', e => {
-        mx = e.clientX; my = e.clientY;
+        const x = e.clientX + 'px';
+        const y = e.clientY + 'px';
         if (!visible) {
-          rx = mx; ry = my;
           visible = true;
           dot.style.opacity = '1';
           ring.style.opacity = '1';
         }
-        dot.style.left = mx + 'px';
-        dot.style.top = my + 'px';
+        dot.style.left = x;
+        dot.style.top = y;
+        ring.style.left = x;
+        ring.style.top = y;
       });
-      function lerpRing() {
-        rx += (mx - rx) * .16;
-        ry += (my - ry) * .16;
-        ring.style.left = rx + 'px';
-        ring.style.top = ry + 'px';
-        requestAnimationFrame(lerpRing);
-      }
-      lerpRing();
       document.addEventListener('mouseleave', () => { visible = false; dot.style.opacity = '0'; ring.style.opacity = '0'; });
       document.addEventListener('mouseenter', () => { visible = true; dot.style.opacity = '1'; ring.style.opacity = '1'; });
       document.querySelectorAll('a, button, input, select, textarea, .btn-mag, .proj-card').forEach(el => {
