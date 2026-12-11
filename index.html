@@ -158,10 +158,52 @@
       letter-spacing: .1em;
     }
 
-    /* Native high-performance cursor styles */
+    /* Custom dot + ring cursor (desktop pointer devices) */
     #cursor-dot,
     #cursor-ring {
-      display: none !important;
+      position: fixed;
+      top: 0;
+      left: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      z-index: 10000;
+    }
+
+    #cursor-dot {
+      width: 8px;
+      height: 8px;
+      background: #1e2024;
+      transition: opacity .2s ease, transform .18s var(--ease);
+    }
+
+    #cursor-ring {
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid rgba(35, 36, 40, .55);
+      background: transparent;
+      z-index: 9999;
+      transition: opacity .2s ease, width .22s var(--ease), height .22s var(--ease), border-color .22s var(--ease);
+    }
+
+    #cursor-ring.hover {
+      width: 48px;
+      height: 48px;
+      border-color: rgba(35, 36, 40, .85);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      body, a, button, input, select, textarea, .btn-mag, .ham, .form-btn, .modal-close-btn, .c-link {
+        cursor: none !important;
+      }
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      #cursor-dot,
+      #cursor-ring {
+        display: none !important;
+      }
     }
 
     /* ═══════════════════════════════════════════════
@@ -3001,22 +3043,33 @@
     (function () {
       const dot = document.getElementById('cursor-dot');
       const ring = document.getElementById('cursor-ring');
-      let rx = 0, ry = 0, mx = 0, my = 0;
+      if (!dot || !ring || window.matchMedia('(hover: none), (pointer: coarse)').matches) return;
+      let rx = 0, ry = 0, mx = 0, my = 0, visible = false;
       document.addEventListener('mousemove', e => {
         mx = e.clientX; my = e.clientY;
+        if (!visible) {
+          rx = mx; ry = my;
+          visible = true;
+          dot.style.opacity = '1';
+          ring.style.opacity = '1';
+        }
         dot.style.left = mx + 'px';
         dot.style.top = my + 'px';
       });
       function lerpRing() {
-        rx += (mx - rx) * .12;
-        ry += (my - ry) * .12;
+        rx += (mx - rx) * .16;
+        ry += (my - ry) * .16;
         ring.style.left = rx + 'px';
         ring.style.top = ry + 'px';
         requestAnimationFrame(lerpRing);
       }
       lerpRing();
-      document.addEventListener('mouseleave', () => { dot.style.opacity = '0'; ring.style.opacity = '0'; });
-      document.addEventListener('mouseenter', () => { dot.style.opacity = '1'; ring.style.opacity = '1'; });
+      document.addEventListener('mouseleave', () => { visible = false; dot.style.opacity = '0'; ring.style.opacity = '0'; });
+      document.addEventListener('mouseenter', () => { visible = true; dot.style.opacity = '1'; ring.style.opacity = '1'; });
+      document.querySelectorAll('a, button, input, select, textarea, .btn-mag, .proj-card').forEach(el => {
+        el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+        el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+      });
     })();
 
     /* ── NAV SCROLL ───────────────────────────── */
